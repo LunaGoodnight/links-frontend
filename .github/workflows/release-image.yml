@@ -1,0 +1,25 @@
+name: Build VPS image
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build Linux image
+        run: >
+          docker build --platform linux/amd64
+          --build-arg NEXT_PUBLIC_API_URL=https://api.links.vividcats.org
+          --tag catsheue/links-frontend:latest .
+      - name: Save image
+        run: docker save catsheue/links-frontend:latest | gzip -1 > links-frontend.tar.gz
+      - uses: actions/upload-artifact@v6
+        with:
+          name: links-frontend
+          path: links-frontend.tar.gz
+          compression-level: 0
+          retention-days: 1
